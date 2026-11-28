@@ -1,6 +1,6 @@
 package com.shoes.infrastructure.tikv;
 
-import com.shoes.domain.enums.OrderStatus;
+imporit com.shoes.domain.enums.OrderStatus;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;

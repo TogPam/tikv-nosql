@@ -4,6 +4,7 @@ import com.shoes.domain.enums.OrderStatus;
 import com.shoes.domain.model.Order;
 import com.shoes.domain.model.SkuInventory;
 import com.shoes.domain.model.ShoeProduct;
+import com.shoes.service.DatabaseQueryService;
 import com.shoes.service.InventoryService;
 import com.shoes.service.OrderQueryService;
 import com.shoes.service.OrderTransactionService;
@@ -26,13 +27,16 @@ public class AdminController {
     private final OrderQueryService orders;
     private final OrderTransactionService orderTransactions;
     private final ShoeCatalogService catalog;
+    private final DatabaseQueryService database;
 
     public AdminController(InventoryService inventory, OrderQueryService orders,
-                           OrderTransactionService orderTransactions, ShoeCatalogService catalog) {
+                           OrderTransactionService orderTransactions, ShoeCatalogService catalog,
+                           DatabaseQueryService database) {
         this.inventory = inventory;
         this.orders = orders;
         this.orderTransactions = orderTransactions;
         this.catalog = catalog;
+        this.database = database;
     }
 
     @GetMapping("/products")
@@ -67,6 +71,15 @@ public class AdminController {
                                         @PathVariable String color, @Valid @RequestBody UpdateInventoryRequest request) {
         return inventory.update(shoeId, size, color, new SkuInventory(shoeId, size, color,
             request.availableQuantity(), request.reservedQuantity()));
+    }
+
+    @GetMapping("/database/query")
+    public DatabaseQueryService.DatabaseQueryResponse queryDatabase(
+            @RequestParam(defaultValue = "BASIC") String level,
+            @RequestParam(defaultValue = "product:") String prefix,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "100") int limit) {
+        return database.execute(level, prefix, search, limit);
     }
 
     public record UpdateOrderStatusRequest(OrderStatus status) {}
